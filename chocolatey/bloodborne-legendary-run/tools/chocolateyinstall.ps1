@@ -8,10 +8,13 @@ $installed = Get-UninstallRegistryKey -SoftwareName $softwareName | Select-Objec
 $installedVersion = $null
 if ($installed -and -not $env:ChocolateyForce -and
     [version]::TryParse(($installed.DisplayVersion -split '\+')[0], [ref]$installedVersion) -and
-    $installedVersion -gt $softwareVersion) {
-  Write-Host "$softwareName $($installed.DisplayVersion) is already installed and newer than $softwareVersion."
+    $installedVersion -ge $softwareVersion) {
+  Write-Host "$softwareName $($installed.DisplayVersion) is already installed, at $softwareVersion or newer."
   return
 }
+
+# /UPDATE upgrades in place, keeping the shortcuts the user kept or removed.
+$silentArgs = if ($installed) { '/S /UPDATE' } else { '/S' }
 
 $packageArgs = @{
   PackageName    = $env:ChocolateyPackageName
@@ -19,7 +22,7 @@ $packageArgs = @{
   Url64bit       = 'https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases/download/v3.0.0/Bloodborne-Legendary-Run-3.0.0-windows-setup.exe'
   Checksum64     = '76ec0e40f08d48336f2d1e1c530ef3c61849e79468b0d70825eaffbff21d3b71'
   ChecksumType64 = 'sha256'
-  SilentArgs     = '/S'
+  SilentArgs     = $silentArgs
   ValidExitCodes = @(0)
 }
 
