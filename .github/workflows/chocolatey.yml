@@ -1,5 +1,10 @@
 name: Chocolatey
 
+# Tests the package on every change to it. On each published release, points the package at the
+# release's installer, tests it again on Windows, commits it to main and sends it to the
+# Chocolatey community feed, once per version. Sending stays idle until CHOCOLATEY_PUBLISH is
+# true; the API key lives in the chocolatey environment, open to main and v* tags only.
+# A manual run away from main only rehearses: it packages and tests, never commits nor sends.
 on:
   push:
     paths:
@@ -9,20 +14,35 @@ on:
     paths:
       - 'chocolatey/**'
       - '.github/workflows/chocolatey.yml'
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      version:
+        description: >-
+          Published release to package, for example 3.0.1. Empty tests the package as committed.
+        required: false
+        type: string
 
 permissions:
   contents: read
 
-concurrency:
-  group: chocolatey-${{ github.ref }}
-  cancel-in-progress: true
+env:
+  # A release run packages main as it is, not the tree of the release's tag.
+  SOURCE_REF: ${{ github.event_name == 'release' && 'main' || github.ref }}
+  PACKAGE_DIR: chocolatey-package
 
 jobs:
   install-uninstall:
     name: Installer et désinstaller le paquet
+    if: >-
+      github.event_name == 'push' || github.event_name == 'pull_request'
+      || (github.event_name == 'workflow_dispatch' && inputs.version == '')
     runs-on: windows-latest
     timeout-minutes: 30
+    concurrency:
+      group: chocolatey-test-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,3 +51,140 @@ jobs:
       - name: Tester le paquet
         shell: powershell
         run: ./chocolatey/test-package.ps1
+
+  plan:
+    name: Version à empaqueter
+    if: >-
+      (github.event_name == 'release' && !github.event.release.prerelease)
+      || (github.event_name == 'workflow_dispatch' && inputs.version != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      url: ${{ steps.plan.outputs.url }}
+      checksum: ${{ steps.plan.outputs.checksum }}
+      status: ${{ steps.plan.outputs.status }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          persist-credentials: false
+
+      - name: Installeur de la release et état sur Chocolatey
+        id: plan
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          tag="${RELEASE_TAG:-v${INPUT_VERSION#v}}"
+          bash chocolatey/release.sh plan "$tag" "$GITHUB_REPOSITORY" | tee -a "$GITHUB_OUTPUT"
+
+  package:
+    name: Paquet de la version
+    needs: plan
+    # A version Chocolatey already holds is only packaged again as a rehearsal, away from main.
+    if: >-
+      needs.plan.outputs.status == 'absent'
+      || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    concurrency:
+      group: chocolatey-package-${{ needs.plan.outputs.version }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          persist-credentials: false
+
+      - name: Pointer le paquet sur l'installeur de la release
+        shell: powershell
+        env:
+          PACKAGE_VERSION: ${{ needs.plan.outputs.version }}
+          INSTALLER_URL: ${{ needs.plan.outputs.url }}
+          INSTALLER_SHA256: ${{ needs.plan.outputs.checksum }}
+        run: |
+          ./chocolatey/update-package.ps1 -Version $env:PACKAGE_VERSION `
+            -Url $env:INSTALLER_URL -Checksum $env:INSTALLER_SHA256
+
+      - name: Tester le paquet
+        shell: powershell
+        run: ./chocolatey/test-package.ps1 -OutputDirectory "$env:RUNNER_TEMP\$env:PACKAGE_DIR"
+
+      - name: Garder le paquet testé
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chocolatey-package-${{ needs.plan.outputs.version }}
+          path: ${{ runner.temp }}/${{ env.PACKAGE_DIR }}/*.nupkg
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Envoi à Chocolatey
+    needs: [plan, package]
+    if: >-
+      needs.plan.outputs.status == 'absent' && vars.CHOCOLATEY_PUBLISH == 'true'
+      && (github.event_name == 'release' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: chocolatey
+    permissions:
+      contents: write   # commit the package of the version to main
+    concurrency:
+      group: chocolatey-publish
+      cancel-in-progress: false
+    env:
+      PACKAGE_VERSION: ${{ needs.plan.outputs.version }}
+      INSTALLER_URL: ${{ needs.plan.outputs.url }}
+      INSTALLER_SHA256: ${{ needs.plan.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Récupérer le paquet testé
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: chocolatey-package-${{ needs.plan.outputs.version }}
+          path: ${{ runner.temp }}/${{ env.PACKAGE_DIR }}
+
+      - name: Pointer le paquet sur l'installeur de la release
+        shell: pwsh
+        run: |
+          ./chocolatey/update-package.ps1 -Version $env:PACKAGE_VERSION `
+            -Url $env:INSTALLER_URL -Checksum $env:INSTALLER_SHA256
+
+      # Committed before it is sent: packageSourceUrl shows moderators the source on main, and
+      # a failed send is retried by a rerun, which finds main already up to date.
+      - name: Enregistrer le paquet de la version sur main
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add chocolatey/bloodborne-legendary-run
+          if git diff --cached --quiet; then
+            echo "main already packages $PACKAGE_VERSION."
+            exit 0
+          fi
+          git commit -m "build: empaqueter la version $PACKAGE_VERSION pour Chocolatey"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          for attempt in 1 2 3; do
+            git -c "http.https://github.com/.extraheader=$auth" push origin HEAD:main && exit 0
+            git fetch origin main
+            git rebase origin/main
+          done
+          exit 1
+
+      - name: Envoyer le paquet à Chocolatey
+        shell: bash
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          bash chocolatey/release.sh push \
+            "$RUNNER_TEMP/$PACKAGE_DIR/bloodborne-legendary-run.$PACKAGE_VERSION.nupkg" \
+            "$PACKAGE_VERSION"
