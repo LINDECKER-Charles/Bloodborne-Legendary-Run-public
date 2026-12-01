@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>bloodborne-legendary-run</id>
+    <version>3.0.0</version>
+    <title>Bloodborne Legendary Run</title>
+    <authors>Charles Lindecker</authors>
+    <owners>HexAnti</owners>
+    <projectUrl>https://bloodborne-legendary-run.com/en</projectUrl>
+    <iconUrl>https://bloodborne-legendary-run.com/assets/brand/icon-512.png</iconUrl>
+    <copyright>Charles Lindecker</copyright>
+    <licenseUrl>https://bloodborne-legendary-run.com/en/legal</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <packageSourceUrl>https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/tree/main/chocolatey/bloodborne-legendary-run</packageSourceUrl>
+    <docsUrl>https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/blob/main/docs/en/README.md</docsUrl>
+    <bugTrackerUrl>https://bloodborne-legendary-run.com/en/report-bug</bugTrackerUrl>
+    <tags>bloodborne game companion tracker achievements guide freeware</tags>
+    <summary>A companion for Bloodborne runs: achievement canvases, a hunter's guide and progress tracking for each character.</summary>
+    <description><![CDATA[Bloodborne Legendary Run is a companion for Bloodborne players. Each achievement is a star on a canvas: pick a canvas, take on its challenges as you play and light its stars as you complete them.
+
+## Features
+
+- **Canvases.** Achievement trees for bosses, weapons, quests, Chalice Dungeons and more.
+- **Characters.** Separate progress for each character, resumed where you left it.
+- **Hunter's guide.** Boss, weapon, quest, gem and chalice sheets to read during a run.
+- **Bloodborne on PC.** With a PC port, the app reads your save to light the stars your game proves, and can show an overlay above the game.
+
+## Package notes
+
+- Windows 10 or 11, 64-bit. The installer sets up the Microsoft Edge WebView2 runtime if it is missing.
+- The application installs for the Windows account that runs Chocolatey, under its own profile, not for every user.
+- The application updates itself. If a newer version is already installed, this package leaves it in place.
+- An account is needed to save your progress; the gallery and canvases can be explored without one.
+
+Bloodborne Legendary Run is an independent fan project, neither affiliated with nor endorsed by FromSoftware or Sony Interactive Entertainment. Bloodborne and its trademarks belong to their respective owners.
+]]></description>
+    <releaseNotes>https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases/tag/v3.0.0</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>
