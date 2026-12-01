@@ -39,6 +39,15 @@ Choose a canvas, take on its challenges as you play, and look up entries in the 
 
 Official downloads are available on the website. New versions are also published in [GitHub Releases](https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases), with illustrated release notes and the Windows installer.
 
+On Windows, you can also install the app with [Scoop](https://scoop.sh):
+
+```powershell
+scoop bucket add bblr https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public
+scoop install bblr/bblr
+```
+
+Scoop runs the same installer as the website, for the current user; `scoop update bblr` installs the next version.
+
 ## Community
 
 - [Report a bug, request a correction, or suggest an improvement](https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/issues/new/choose).

@@ -1,0 +1,47 @@
+{
+    "version": "3.0.0",
+    "description": "Bloodborne Legendary Run: companion app for a Bloodborne run",
+    "homepage": "https://bloodborne-legendary-run.com",
+    "license": "Freeware",
+    "notes": [
+        "Installs the official Windows setup for the current user (no admin rights).",
+        "Uninstalling keeps the app data (session and settings)."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases/download/v3.0.0/Bloodborne-Legendary-Run-3.0.0-windows-setup.exe",
+            "hash": "76ec0e40f08d48336f2d1e1c530ef3c61849e79468b0d70825eaffbff21d3b71"
+        }
+    },
+    "installer": {
+        "script": [
+            "$registration = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Bloodborne Legendary Run'",
+            "$installedVersion = (Get-ItemProperty $registration -ErrorAction SilentlyContinue).DisplayVersion",
+            "$isAlreadyCurrent = $installedVersion -match '^\\d+\\.\\d+\\.\\d+' -and [version]$Matches[0] -ge [version]$version",
+            "if (-not $isAlreadyCurrent) {",
+            "    $setup = Start-Process \"$dir\\$fname\" -ArgumentList '/S' -Wait -PassThru",
+            "    if ($setup.ExitCode -ne 0) { throw \"Setup failed with exit code $($setup.ExitCode).\" }",
+            "}",
+            "Remove-Item \"$dir\\$fname\""
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "if ($cmd -ne 'update') {",
+            "    $registration = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Bloodborne Legendary Run'",
+            "    $uninstaller = (Get-ItemProperty $registration -ErrorAction SilentlyContinue).UninstallString",
+            "    if ($uninstaller) { Start-Process $uninstaller.Trim('\"') -ArgumentList '/S' -Wait }",
+            "}"
+        ]
+    },
+    "checkver": {
+        "github": "https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases/download/v$version/Bloodborne-Legendary-Run-$version-windows-setup.exe"
+            }
+        }
+    }
+}

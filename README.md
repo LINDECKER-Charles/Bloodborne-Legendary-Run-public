@@ -39,6 +39,15 @@ Choisissez une galaxie, relevez ses défis au fil de votre partie et retrouvez l
 
 Les téléchargements officiels sont sur le site. Les nouvelles versions sont aussi publiées dans les [GitHub Releases](https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases), avec leurs nouveautés illustrées et l’installeur Windows.
 
+Sous Windows, l’application s’installe aussi avec [Scoop](https://scoop.sh) :
+
+```powershell
+scoop bucket add bblr https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public
+scoop install bblr/bblr
+```
+
+Scoop lance le même installeur que le site, pour l’utilisateur courant ; `scoop update bblr` installe la version suivante.
+
 ## Communauté
 
 - [Signaler un bug, corriger une fiche ou proposer une amélioration](https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/issues/new/choose).
