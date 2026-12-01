@@ -1,0 +1,33 @@
+name: Chocolatey
+
+on:
+  push:
+    paths:
+      - 'chocolatey/**'
+      - '.github/workflows/chocolatey.yml'
+  pull_request:
+    paths:
+      - 'chocolatey/**'
+      - '.github/workflows/chocolatey.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chocolatey-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install-uninstall:
+    name: Installer et désinstaller le paquet
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tester le paquet
+        shell: powershell
+        run: ./chocolatey/test-package.ps1
