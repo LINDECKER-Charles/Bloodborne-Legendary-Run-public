@@ -19,7 +19,8 @@
             "$installedVersion = (Get-ItemProperty $registration -ErrorAction SilentlyContinue).DisplayVersion",
             "$isAlreadyCurrent = $installedVersion -match '^\\d+\\.\\d+\\.\\d+' -and [version]$Matches[0] -ge [version]$version",
             "if (-not $isAlreadyCurrent) {",
-            "    $setup = Start-Process \"$dir\\$fname\" -ArgumentList '/S' -Wait -PassThru",
+            "    $setupArguments = if ($installedVersion) { '/S', '/UPDATE' } else { '/S' }",
+            "    $setup = Start-Process \"$dir\\$fname\" -ArgumentList $setupArguments -Wait -PassThru",
             "    if ($setup.ExitCode -ne 0) { throw \"Setup failed with exit code $($setup.ExitCode).\" }",
             "}",
             "Remove-Item \"$dir\\$fname\""
