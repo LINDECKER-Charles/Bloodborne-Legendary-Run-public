@@ -8,6 +8,7 @@ $packageId = 'bloodborne-legendary-run'
 $appName = 'Bloodborne Legendary Run'
 $urlSchemeKey = 'HKCU:\Software\Classes\com.lindecker.bblr'
 $newerVersion = '9.9.9+1'
+$olderVersion = '0.0.1+1'
 $packageDir = Join-Path $PSScriptRoot $packageId
 $feed = Join-Path ([IO.Path]::GetTempPath()) "$packageId-feed"
 
@@ -50,7 +51,13 @@ Invoke-Choco uninstall $packageId --skip-powershell --skip-autouninstaller
 Set-ItemProperty -Path $key.PSPath -Name DisplayVersion -Value $newerVersion
 Invoke-Choco install $packageId --source $feed
 Assert-Check ((Get-AppKey).DisplayVersion -eq $newerVersion) 'a newer installed version is left in place'
-Set-ItemProperty -Path $key.PSPath -Name DisplayVersion -Value $key.DisplayVersion
+
+# An older installed version is upgraded in place (/UPDATE).
+Invoke-Choco uninstall $packageId --skip-powershell --skip-autouninstaller
+Set-ItemProperty -Path $key.PSPath -Name DisplayVersion -Value $olderVersion
+Invoke-Choco install $packageId --source $feed
+Assert-Check ((Get-AppKey).DisplayVersion -eq $key.DisplayVersion) `
+  "an older installed version is upgraded in place to $($key.DisplayVersion)"
 
 Invoke-Choco uninstall $packageId
 Assert-Check ($null -eq (Get-AppKey)) 'the application is unregistered after uninstall'
