@@ -1,0 +1,41 @@
+name: Scoop
+
+# On each published release, points bucket/bblr.json at the release's installer: version, URL
+# and the SHA-256 digest GitHub publishes for it. The manifest never goes back, and only main is
+# written, through the contents API. A manual run bumps a release already published, by its tag.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release to point the manifest at, for example v3.0.1.
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: scoop-bucket
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Relever le manifeste Scoop
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # commit bucket/bblr.json to main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Relever le manifeste
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: python3 .github/scripts/scoop_manifest.py "$RELEASE_TAG"
