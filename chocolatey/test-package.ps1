@@ -1,7 +1,11 @@
 #Requires -RunAsAdministrator
 # Packs the Chocolatey package, then installs and uninstalls it silently, checking what each
 # step leaves behind. Meant for a disposable Windows machine: it refuses to run where the
-# application is already installed, since it would uninstall it.
+# application is already installed, since it would uninstall it. The tested package stays in
+# OutputDirectory.
+param(
+  [string]$OutputDirectory = (Join-Path ([IO.Path]::GetTempPath()) 'bloodborne-legendary-run-feed')
+)
 $ErrorActionPreference = 'Stop'
 
 $packageId = 'bloodborne-legendary-run'
@@ -10,7 +14,7 @@ $urlSchemeKey = 'HKCU:\Software\Classes\com.lindecker.bblr'
 $newerVersion = '9.9.9+1'
 $olderVersion = '0.0.1+1'
 $packageDir = Join-Path $PSScriptRoot $packageId
-$feed = Join-Path ([IO.Path]::GetTempPath()) "$packageId-feed"
+$feed = $OutputDirectory
 
 function Get-AppKey {
   Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
