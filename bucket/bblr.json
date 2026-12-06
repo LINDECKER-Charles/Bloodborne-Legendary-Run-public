@@ -1,5 +1,5 @@
 {
-    "version": "3.3.0",
+    "version": "3.4.0",
     "description": "Bloodborne Legendary Run: companion app for a Bloodborne run",
     "homepage": "https://bloodborne-legendary-run.com",
     "license": "Freeware",
@@ -9,8 +9,8 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases/download/v3.3.0/Bloodborne-Legendary-Run-3.3.0-windows-setup.exe",
-            "hash": "83d95b39990adaca0df5fc700d2ce169981fd139912c10a7ae2ace42e05bd9ca"
+            "url": "https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases/download/v3.4.0/Bloodborne-Legendary-Run-3.4.0-windows-setup.exe",
+            "hash": "ef60988417aee19a6619dd5c6002c5bee9325a8b2208a0f82b5e4a0126760585"
         }
     },
     "installer": {
