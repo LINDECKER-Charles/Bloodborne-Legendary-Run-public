@@ -1,6 +1,15 @@
 # Bloodborne Legendary Run
 
-[Français](../../README.md) · **English**
+<p>
+  <a href="../../README.md"><img alt="Français, lire cette page en français" src="https://img.shields.io/badge/Fran%C3%A7ais-lire%20en%20fran%C3%A7ais-8A0303?style=for-the-badge&labelColor=241E1A"></a>
+  <a href="README.md"><img alt="English, you are here" src="https://img.shields.io/badge/English-you%20are%20here-6B635A?style=for-the-badge&labelColor=241E1A"></a>
+  <a href="https://discord.gg/YqAq8seJjX"><img alt="Join the Discord server" src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
+</p>
+
+> [!TIP]
+> **Francophone ?** [Lire cette page en français](../../README.md). L’application et le Discord existent en français et en anglais.
+>
+> **English speaker?** You are in the right place. The app and the Discord server are available in English and French. If the site opens in French, use the `/en` links on this page.
 
 <picture>
   <source media="(max-width: 700px)" srcset="../../assets/readme/banniere-mobile.jpg">
@@ -11,7 +20,7 @@
 
 Choose a canvas, take on its challenges as you play, and look up entries in the Hunter’s Guide whenever you need them.
 
-**[Open the official site](https://bloodborne-legendary-run.com/en)** · [Getting started](getting-started.md) · [Contribute](../../.github/en/CONTRIBUTING.md)
+**[Open the official site](https://bloodborne-legendary-run.com/en)** · **[Join the Discord](https://discord.gg/YqAq8seJjX)** · [Getting started](getting-started.md) · [Contribute](../../.github/en/CONTRIBUTING.md)
 
 ## Plan and track your hunt
 
@@ -28,6 +37,21 @@ Choose a canvas, take on its challenges as you play, and look up entries in the 
 </p>
 
 *These screenshots show the app in French and come from the development log. Open any image to see it at full size.*
+
+## Join the Discord
+
+The [Discord server](https://discord.gg/YqAq8seJjX) is where hunters gather, in English and in French.
+
+- **Help.** Ask about the game or the app, and share your screenshots and feats.
+- **Co-op.** Find hunting partners, in text or voice.
+- **What’s new.** Every release is announced there, next to the hunters’ leaderboard.
+- **Workshop.** Suggest an idea or report a bug as it happens.
+
+When you join, pick English, French, or both: you only see the channels in your languages, and you can change this at any time under *Channels & Roles*.
+
+The Bloodborne Legendary Run bot can also join your own server to chronicle your members’ feats and keep their leaderboard.
+
+**[Join the server](https://discord.gg/YqAq8seJjX)** · [Discover the bot](https://discord-bot.bloodborne-legendary-run.com/en)
 
 ## Access the app
 
@@ -48,7 +72,9 @@ scoop install bblr/bblr
 
 Scoop runs the same installer as the website, for the current user; `scoop update bblr` installs the next version.
 
-## Community
+## Contribute on GitHub
+
+Issue forms are available in English and French.
 
 - [Report a bug, request a correction, or suggest an improvement](https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/issues/new/choose).
 - [Ask a question, share a run, or discuss an idea](https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/discussions).
