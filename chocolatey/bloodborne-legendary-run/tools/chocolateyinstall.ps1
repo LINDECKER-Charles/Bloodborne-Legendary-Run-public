@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 $softwareName = 'Bloodborne Legendary Run'
-$softwareVersion = [version]'3.4.2'
+$softwareVersion = [version]'3.4.3'
 
 # The application updates itself: an older installer must never downgrade it.
 $installed = Get-UninstallRegistryKey -SoftwareName $softwareName | Select-Object -First 1
@@ -19,8 +19,8 @@ $silentArgs = if ($installed) { '/S /UPDATE' } else { '/S' }
 $packageArgs = @{
   PackageName    = $env:ChocolateyPackageName
   FileType       = 'exe'
-  Url64bit       = 'https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases/download/v3.4.2/Bloodborne-Legendary-Run-3.4.2-windows-setup.exe'
-  Checksum64     = 'f7838cf41749a7b723eb341b9d72e6b84cd35aad292eea0e3a3f07dcd0598f40'
+  Url64bit       = 'https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases/download/v3.4.3/Bloodborne-Legendary-Run-3.4.3-windows-setup.exe'
+  Checksum64     = 'd8cacfadf77eed0c4de9a70cad4ad330408ece68ac69333b75fe4ec193852a0f'
   ChecksumType64 = 'sha256'
   SilentArgs     = $silentArgs
   ValidExitCodes = @(0)
