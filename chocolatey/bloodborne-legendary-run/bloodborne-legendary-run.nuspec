@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>bloodborne-legendary-run</id>
-    <version>3.4.3</version>
+    <version>3.4.4</version>
     <title>Bloodborne Legendary Run</title>
     <authors>Charles Lindecker</authors>
     <owners>HexAnti</owners>
@@ -34,7 +34,7 @@
 
 Bloodborne Legendary Run is an independent fan project, neither affiliated with nor endorsed by FromSoftware or Sony Interactive Entertainment. Bloodborne and its trademarks belong to their respective owners.
 ]]></description>
-    <releaseNotes>https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases/tag/v3.4.3</releaseNotes>
+    <releaseNotes>https://github.com/LINDECKER-Charles/Bloodborne-Legendary-Run-public/releases/tag/v3.4.4</releaseNotes>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />
